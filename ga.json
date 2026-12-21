@@ -1,0 +1,14 @@
+{
+  "id": "candy-bakery",
+  "title": "Candy Bakery",
+  "tagline": "Scoop, mix and bake your way down a candy road.",
+  "domain": "baking basics",
+  "knowledgeGoal": "Choose the right ingredient for its job, stop mixing in time and take a bake out when it looks done.",
+  "genre": "cooking puzzle",
+  "minutes": 20,
+  "entry": "game/index.html",
+  "viewport": { "width": 1280, "height": 800 },
+  "version": "0.1.0",
+  "art": { "line": "gen" },
+  "i18n": { "locales": ["en"], "default": "en", "dir": "game/i18n" }
+}

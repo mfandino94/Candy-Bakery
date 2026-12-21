@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "goal": "Pick the ingredient that does the needed job, stop mixing in time and use color to decide when a bake is done.",
+ "player": "A child of about 6 to 11 who may have dyslexia or ADHD and has not baked alone.",
+ "rules": [
+  {
+   "id": "K1",
+   "statement": "Each ingredient goes in at a measured amount.",
+   "kind": "skill",
+   "boundary": "simplified",
+   "boundaryNote": "Scoops are game units, not real kitchen amounts.",
+   "misconception": "More is always better.",
+   "source": "Texas 4-H, Functions of Ingredients fact sheet, https://texas4-h.tamu.edu/wp-content/uploads/food_nutrition_fact_sheet_functions_of_ingredients.pdf (found by web search, summary only; wording not checked against the full text)",
+   "dependsOn": [],
+   "mechanic": "Scoops that differ from the card cost a star and show a failed bake.",
+   "verification": "rules.test.mjs"
+  },
+  {
+   "id": "K2",
+   "statement": "Baking powder and yeast make gas that lifts the bake.",
+   "kind": "skill",
+   "boundary": "simplified",
+   "boundaryNote": "Rising and proving time is left out.",
+   "misconception": "Any white powder will do.",
+   "source": "Texas 4-H, Functions of Ingredients fact sheet, https://texas4-h.tamu.edu/wp-content/uploads/food_nutrition_fact_sheet_functions_of_ingredients.pdf (found by web search, summary only; wording not checked against the full text)",
+   "dependsOn": [],
+   "mechanic": "Leaving out the mystery riser shows a flat bake.",
+   "verification": "rules.test.mjs"
+  },
+  {
+   "id": "K3",
+   "statement": "Egg binds the other ingredients together.",
+   "kind": "skill",
+   "boundary": "simplified",
+   "boundaryNote": "Eggs also add structure and moisture.",
+   "misconception": "Egg is only for flavor.",
+   "source": "Texas 4-H, Functions of Ingredients fact sheet, https://texas4-h.tamu.edu/wp-content/uploads/food_nutrition_fact_sheet_functions_of_ingredients.pdf (found by web search, summary only; wording not checked against the full text)",
+   "dependsOn": [],
+   "mechanic": "Leaving out the mystery egg shows crumbs.",
+   "verification": "rules.test.mjs"
+  },
+  {
+   "id": "K4",
+   "statement": "Batter toughens when mixed too long. Muffins stay a little lumpy, bread dough needs much more work.",
+   "kind": "skill",
+   "boundary": "simplified",
+   "boundaryNote": "One tap stands for several real stirs.",
+   "misconception": "Mix until there are no lumps, always.",
+   "source": "A Moment of Science, Indiana Public Media, The Muffin Maker's Secret, https://indianapublicmedia.org/amomentofscience/the-muffin-makers-secret/ (found by web search, summary only). The bread part is general baking knowledge with no source checked.",
+   "dependsOn": [],
+   "mechanic": "Each recipe has its own range of stirs.",
+   "verification": "rules.test.mjs"
+  },
+  {
+   "id": "K5",
+   "statement": "Color and look show when a bake is done.",
+   "kind": "skill",
+   "boundary": "simplified",
+   "boundaryNote": "Real bakers also test the middle.",
+   "misconception": "Longer in the oven is always safer.",
+   "source": "General baking knowledge. No source checked yet.",
+   "dependsOn": [],
+   "mechanic": "The picture turns from pale to golden to dark with each wait.",
+   "verification": "rules.test.mjs"
+  }
+ ]
+}

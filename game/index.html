@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-ga-flow="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy Bakery</title>
+<meta name="claude:search" content="A baking game for children. Players scoop ingredients, stir the batter and watch the oven to learn what each ingredient does, then win stars that open six recipes on a candy path. Realistic food pictures, short sentences, read-aloud text, no timers and a calm mode. Also: cooking game, kids learning game, dyslexia-friendly game.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="world" data-ga-art-stage data-ga-world>
+  <section id="intro" class="screen">
+    <div class="panel">
+      <h1 data-i18n="title"></h1>
+      <p class="lead" data-i18n="intro.lead"></p>
+      <h2 data-i18n="intro.how"></h2>
+      <ol class="how">
+        <li><img src="assets/flour.webp" alt=""><b data-i18n="intro.1.head"></b><span data-i18n="intro.1.body"></span></li>
+        <li><img src="assets/lightSmooth.webp" alt=""><b data-i18n="intro.2.head"></b><span data-i18n="intro.2.body"></span></li>
+        <li><img src="assets/cookiesOven.webp" alt=""><b data-i18n="intro.3.head"></b><span data-i18n="intro.3.body"></span></li>
+        <li><img src="assets/cake.webp" alt=""><b data-i18n="intro.4.head"></b><span data-i18n="intro.4.body"></span></li>
+      </ol>
+      <p class="calm-note" data-i18n="intro.calm"></p>
+      <div class="row">
+        <button class="btn big pink" id="play" data-ga-ui="start" data-i18n="action.play"></button>
+        <button class="btn blue" id="read" data-i18n="action.read"></button>
+      </div>
+      <p class="small" data-i18n="intro.adult"></p>
+    </div>
+  </section>
+  <section id="map" class="screen" hidden></section>
+  <section id="bake" class="screen" hidden></section>
+</main>
+<button class="btn cog" id="cog" popovertarget="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+<div id="settings" popover></div>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

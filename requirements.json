@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "frozen": false,
+ "userWords": "using Game-Anything, make a game that teaches children about the basics of baking. Make it unlock different recipes as they progress. Add an introduction screen with an explanation of how to play the game. Make it fun and enjoyable for a child with dyslexia and adhd. Add different colors to it as well, like Candy Land. Make the game photorealistic as well as check for errors.",
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "Six recipes open one after another at two stars.",
+   "source": "user",
+   "quote": "Make it unlock different recipes as they progress.",
+   "check": {
+    "kind": "state",
+    "seed": 1,
+    "script": [],
+    "expect": "GAME_RULES.recipes.length === 6"
+   }
+  },
+  {
+   "id": "R2",
+   "text": "The first bake reaches three stars when the card, the stirs and the color are right.",
+   "source": "user",
+   "quote": "teaches children about the basics of baking",
+   "check": {
+    "kind": "state",
+    "seed": 1,
+    "script": [
+     "add-flour",
+     "add-flour",
+     "add-sugar",
+     "add-butter",
+     "add-egg",
+     "mix",
+     "stir",
+     "stir",
+     "stir",
+     "bake",
+     "wait",
+     "wait",
+     "wait",
+     "out"
+    ],
+    "expect": "s.result.stars === 3"
+   }
+  }
+ ]
+}

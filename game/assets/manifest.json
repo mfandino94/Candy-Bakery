@@ -1,0 +1,610 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "map.webp",
+   "kind": "background",
+   "size": {
+    "w": 1344,
+    "h": 768
+   },
+   "anchor": true,
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Wide photograph of a real handmade miniature candy landscape: rolling hills of pink frosting and mint green sugar, giant swirl lollipops as trees, gumdrop bushes, candy cane posts, a tiny gingerbread bakery cottage far on the horizon, pastel blue sky with cotton candy clouds, the middle of the scene is open smooth pale frosting ground. Real edible sweets, macro photography, realistic sugar texture, soft daylight. No text, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "mapTall.webp",
+   "kind": "background",
+   "size": {
+    "w": 768,
+    "h": 1344
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Tall vertical photograph of a real handmade miniature candy landscape: rolling hills of pink frosting and mint green sugar, giant swirl lollipops as trees, gumdrop bushes at the sides, candy cane posts, a tiny gingerbread bakery cottage at the top on the horizon, pastel blue sky with cotton candy clouds, the middle is open smooth pale frosting ground. Real edible sweets, macro photography, realistic sugar texture, soft daylight. No text, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "kitchen.webp",
+   "kind": "background",
+   "size": {
+    "w": 1344,
+    "h": 768
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A real cheerful bakery kitchen counter, smooth pale pink marble worktop filling the lower two thirds of the frame and completely empty, softly blurred background with pastel mint tiles, jars of colourful sweets and lollipops. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "flour.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small clear glass bowl heaped with fluffy white flour, a wooden scoop resting in it, centred, seen from slightly above, filling most of the frame, on a plain seamless sky blue background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "sugar.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small clear glass bowl full of sparkling coarse white sugar crystals, a few sugar cubes beside it, centred, seen from slightly above, filling most of the frame, on a plain seamless bright pink background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "butter.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A block of yellow butter on a small white dish, one slice cut off, centred, seen from slightly above, filling most of the frame, on a plain seamless mint green background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "egg.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "One whole brown egg next to one cracked open egg shell half holding a bright yolk, centred, seen from slightly above, filling most of the frame, on a plain seamless lavender purple background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "milk.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small glass bottle of fresh white milk, centred, seen from slightly above, filling most of the frame, on a plain seamless coral orange background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "powder.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small open plain metal tin of fine white baking powder with a metal measuring teaspoon heaped with the powder in front, centred, seen from slightly above, filling most of the frame, on a plain seamless lemon yellow background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cocoa.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small clear glass bowl heaped with dark brown cocoa powder, centred, seen from slightly above, filling most of the frame, on a plain seamless turquoise background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "berries.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small white bowl heaped with fresh plump blueberries, centred, seen from slightly above, filling most of the frame, on a plain seamless peach background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "yeast.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small glass jar of tan granulated dry yeast with a wooden spoon full of the little tan grains in front, centred, seen from slightly above, filling most of the frame, on a plain seamless lilac background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "bowlEmpty.webp",
+   "kind": "texture",
+   "size": {
+    "w": 640,
+    "h": 640
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Perfectly top-down overhead view looking straight down into a round glossy pastel pink ceramic mixing bowl, the bowl is a perfect circle centred and touching all four edges of the frame, the bowl is clean and empty, showing its smooth pink inside. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "lightLumpy.webp",
+   "kind": "texture",
+   "size": {
+    "w": 640,
+    "h": 640
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Perfectly top-down overhead view looking straight down into a round glossy pastel pink ceramic mixing bowl, the bowl is a perfect circle centred and touching all four edges of the frame, filled with lumpy unmixed pale yellow cake batter, with big dry flour lumps, streaks of egg yolk and butter pieces. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "lightSmooth.webp",
+   "kind": "texture",
+   "size": {
+    "w": 640,
+    "h": 640
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Perfectly top-down overhead view looking straight down into a round glossy pastel pink ceramic mixing bowl, the bowl is a perfect circle centred and touching all four edges of the frame, filled with silky smooth pale yellow cake batter with one soft swirl on the surface. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "chocLumpy.webp",
+   "kind": "texture",
+   "size": {
+    "w": 640,
+    "h": 640
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Perfectly top-down overhead view looking straight down into a round glossy pastel pink ceramic mixing bowl, the bowl is a perfect circle centred and touching all four edges of the frame, filled with lumpy unmixed chocolate batter, with dry cocoa powder patches, white flour lumps and streaks. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "chocSmooth.webp",
+   "kind": "texture",
+   "size": {
+    "w": 640,
+    "h": 640
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Perfectly top-down overhead view looking straight down into a round glossy pastel pink ceramic mixing bowl, the bowl is a perfect circle centred and touching all four edges of the frame, filled with silky smooth glossy chocolate batter with one soft swirl on the surface. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "doughLumpy.webp",
+   "kind": "texture",
+   "size": {
+    "w": 640,
+    "h": 640
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Perfectly top-down overhead view looking straight down into a round glossy pastel pink ceramic mixing bowl, the bowl is a perfect circle centred and touching all four edges of the frame, filled with rough shaggy sticky pale bread dough with loose dry flour around it. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "doughSmooth.webp",
+   "kind": "texture",
+   "size": {
+    "w": 640,
+    "h": 640
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Perfectly top-down overhead view looking straight down into a round glossy pastel pink ceramic mixing bowl, the bowl is a perfect circle centred and touching all four edges of the frame, holding one smooth round soft ball of pale bread dough. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cookiesOven.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A baking tray with nine round golden sugar cookies, sitting on the middle rack inside a warm glowing home oven, seen straight on through the open oven, dark oven walls, soft orange light from above. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "muffinsOven.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A muffin tin with six domed golden blueberry muffins, sitting on the middle rack inside a warm glowing home oven, seen straight on through the open oven, dark oven walls, soft orange light from above. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "browniesOven.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A wide shallow square metal baking tray filled with one flat thin layer of chocolate brownie, smooth shiny lightly crackled top, seen from slightly above, sitting on the middle rack inside a warm glowing home oven, seen straight on through the open oven, dark oven walls, soft orange light from above. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 14,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cupcakesOven.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A cupcake tin with six plain golden vanilla cupcakes without frosting in pastel paper cases, sitting on the middle rack inside a warm glowing home oven, seen straight on through the open oven, dark oven walls, soft orange light from above. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "breadOven.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "One plump smooth round evenly golden brown bread loaf on a baking tray, no burnt spots, sitting on the middle rack inside a warm glowing home oven, seen straight on through the open oven, dark oven walls, soft orange light from above. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 16,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cakeOven.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Two round cake tins with evenly golden smooth gently domed sponge cakes, no burnt spots, sitting on the middle rack inside a warm glowing home oven, seen straight on through the open oven, dark oven walls, soft orange light from above. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 15,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cookies.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A neat stack of round golden sugar cookies on a white plate, on a pink table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "muffins.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Three tall fluffy blueberry muffins with domed golden tops on a white plate, on a mint green table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "brownies.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A stack of thick fudgy chocolate brownie squares with crackly tops on a white plate, on a turquoise table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cupcakes.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Three vanilla cupcakes with tall swirls of pastel pink, mint and yellow frosting on a white cake stand, on a lavender table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "bread.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A plump round golden crusty loaf of bread with one slice cut showing soft fluffy crumb, on a wooden board, on a lemon yellow table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cake.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A tall rainbow layer birthday cake with white frosting, one slice removed showing six bright rainbow coloured layers, on a white cake stand, on a pink table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cookiesOops.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A messy pile of dry sandy pale beige biscuit crumbs and small broken plain shortbread pieces on a white plate, plain sugar biscuit with no chocolate, on a pink table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 11,
+    "license": "own"
+   }
+  },
+  {
+   "path": "muffinsOops.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Four small flat round dense blueberry pancakes, thin discs with dark blueberries inside, lying side by side on a white plate, on a white plate, on a mint green table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 31,
+    "license": "own"
+   }
+  },
+  {
+   "path": "browniesOops.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A heap of crushed dark chocolate cookie crumbs, crumbly dry rubble, on a white plate, on a white plate, on a turquoise table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 32,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cupcakesOops.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "Three small plain very pale dull vanilla cupcakes with no frosting, slightly cracked, on a white cake stand, on a lavender table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "breadOops.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A flat dense hard disc of bread that did not rise, thin like a heavy flatbread, one slice cut showing a tight dense crumb, on a wooden board, on a lemon yellow table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cakeOops.webp",
+   "kind": "texture",
+   "size": {
+    "w": 960,
+    "h": 720
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A collapsed flat sunken lopsided sponge cake that did not rise, plain and thin, on a white cake stand, on a pink table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  }
+ ],
+ "reuse": [
+  {
+   "path": "fonts/lexend.woff2",
+   "licenseFile": "fonts/LICENSE.txt",
+   "version": "5.3.1",
+   "source": {
+    "kind": "reuse",
+    "author": "The Lexend Project Authors",
+    "url": "https://github.com/googlefonts/lexend",
+    "license": "OFL-1.1"
+   }
+  }
+ ]
+}
