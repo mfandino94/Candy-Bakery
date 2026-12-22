@@ -1,25 +1,42 @@
 // Pure rules. One episode is one bake, and the seed picks the recipe (kernel seeds start at 1).
 // Nothing is timed: the oven only moves on when the player waits.
 (() => {
+  // measure: one entry per tap, as real kitchen amounts. c = cup, T = tablespoon, t = teaspoon, p = packet, n = whole.
+  // mins: the real oven time. step: minutes per tap. temp: [F, C]. grams: weights the source gives itself.
   // done: how the oven line describes a finished bake that does not turn golden.
-  // need: scoops. mystery: the recipe card hides this one and shows only its job.
-  // mix / bake: the [first, last] stir and wait that turn out well.
+  // mystery: the recipe card hides this one and shows only its job. mix: the [first, last] stir that turns out well.
   const recipes = [
-    { id: 'cookies', batter: 'light', mixKind: 'smooth', need: { flour: 2, sugar: 1, butter: 1, egg: 1 }, mystery: [], extra: [], mix: [3, 4], bake: [3, 4] },
-    { id: 'muffins', batter: 'light', mixKind: 'lumpy', need: { flour: 2, sugar: 1, milk: 1, egg: 1, berries: 1, powder: 1 }, mystery: ['powder'], extra: ['cocoa'], mix: [2, 3], bake: [4, 5] },
-    { id: 'brownies', batter: 'choc', mixKind: 'lumpy', done: 'crackly', need: { sugar: 2, cocoa: 1, flour: 1, butter: 1, egg: 2 }, mystery: ['egg'], extra: ['milk', 'yeast'], mix: [2, 3], bake: [3, 4] },
-    { id: 'cupcakes', batter: 'light', mixKind: 'smooth', need: { flour: 2, butter: 1, egg: 1, milk: 1, powder: 1, sugar: 2 }, mystery: ['sugar'], extra: ['cocoa', 'berries'], mix: [3, 4], bake: [4, 5] },
-    { id: 'bread', batter: 'dough', mixKind: 'knead', need: { flour: 3, milk: 1, sugar: 1, yeast: 1 }, mystery: ['yeast'], extra: ['egg', 'cocoa'], mix: [6, 8], bake: [5, 6] },
-    { id: 'cake', batter: 'light', mixKind: 'smooth', need: { flour: 3, sugar: 2, milk: 1, butter: 1, egg: 2, powder: 1 }, mystery: ['egg', 'powder'], extra: ['yeast', 'cocoa'], mix: [3, 4], bake: [5, 6] },
-    { id: 'chipcookies', batter: 'light', mixKind: 'smooth', need: { flour: 2, sugar: 1, egg: 1, chips: 2, butter: 1 }, mystery: ['butter'], extra: ['milk', 'cocoa'], mix: [3, 4], bake: [3, 4] },
-    { id: 'banana_bread', batter: 'light', mixKind: 'lumpy', need: { flour: 2, butter: 1, egg: 1, banana: 2, powder: 1 }, mystery: ['powder'], extra: ['yeast', 'salt'], mix: [2, 3], bake: [5, 6] },
-    { id: 'pretzels', batter: 'dough', mixKind: 'knead', need: { flour: 3, water: 1, butter: 1, yeast: 1, salt: 1 }, mystery: ['yeast', 'salt'], extra: ['powder', 'cocoa'], mix: [6, 8], bake: [4, 5] },
-    { id: 'applecake', batter: 'light', mixKind: 'smooth', need: { flour: 2, butter: 1, apple: 2, powder: 1, sugar: 1, egg: 2 }, mystery: ['sugar', 'egg'], extra: ['yeast', 'salt'], mix: [3, 4], bake: [5, 6] },
-    { id: 'gingerbread', batter: 'ginger', mixKind: 'smooth', done: 'firm', need: { flour: 3, sugar: 1, butter: 1, egg: 1, spice: 2 }, mystery: ['spice'], extra: ['salt', 'cocoa'], mix: [3, 4], bake: [3, 4] },
-    { id: 'choccake', batter: 'choc', mixKind: 'smooth', done: 'firm', need: { flour: 3, sugar: 2, cocoa: 2, milk: 1, egg: 2, powder: 1 }, mystery: ['egg', 'powder'], extra: ['yeast', 'salt'], mix: [3, 4], bake: [5, 6] },
+    { id: 'cookies', batter: 'light', mixKind: 'smooth', measure: { butter: '.5c .5c', sugar: '.5c', egg: '1n', flour: '1c 1c' }, mystery: [], extra: [], mix: [3, 4], temp: [350, 175], mins: [15, 15], step: 5, src: ["She's Not Cookin'", 'https://shesnotcookin.com/easy-butter-cookies-recipe/'] },
+    { id: 'muffins', batter: 'light', mixKind: 'lumpy', measure: { butter: '.5c', sugar: '1c', egg: '2n', powder: '1t 1t', flour: '1c 1c', milk: '.5c', berries: '1c 1c .5c' }, mystery: ['powder'], extra: ['cocoa'], mix: [2, 3], temp: [375, 190], mins: [25, 30], step: 5, src: ['King Arthur Baking', 'https://www.kingarthurbaking.com/recipes/famous-department-store-blueberry-muffins-recipe'] },
+    { id: 'brownies', batter: 'choc', mixKind: 'smooth', done: 'crackly', measure: { butter: '.5c .5c', sugar: '1c 1c .25c', egg: '2n 2n', cocoa: '1c', flour: '1c' }, mystery: ['egg'], extra: ['milk', 'yeast'], mix: [2, 3], temp: [350, 175], mins: [26, 32], step: 10, grams: { butter: 230, sugar: 450, cocoa: 85, flour: 125 }, src: ['Live Well Bake Often', 'https://www.livewellbakeoften.com/homemade-fudgy-brownies/'] },
+    { id: 'cupcakes', batter: 'light', mixKind: 'smooth', measure: { flour: '1c .5c', powder: '1t .5t', egg: '2n', sugar: '.333c .333c', butter: '.5c .25c', milk: '.5c' }, mystery: ['sugar'], extra: ['cocoa', 'berries'], mix: [3, 4], temp: [350, 175], mins: [18, 20], step: 5, src: ['Food Network Kitchen', 'https://www.foodnetwork.com/recipes/food-network-kitchen/go-to-vanilla-cupcakes-3338835'] },
+    { id: 'bread', batter: 'dough', mixKind: 'knead', rest: true, measure: { flour: '1c 1c 1c', milk: '1c', butter: '1T 1T', sugar: '1T 1T', salt: '1t .25t', yeast: '1p' }, mystery: ['yeast'], extra: ['egg', 'cocoa'], mix: [6, 8], temp: [350, 175], mins: [30, 35], step: 10, src: ["King Arthur's Sandwich Bread, on Food.com", 'https://www.food.com/recipe/king-arthurs-sandwich-bread-361337'] },
+    { id: 'cake', batter: 'light', mixKind: 'smooth', measure: { flour: '1c 1c 1c', powder: '1t 1t', sugar: '1c 1c', butter: '.5c .5c', egg: '2n 2n', milk: '1c' }, mystery: ['egg', 'powder'], extra: ['yeast', 'cocoa'], mix: [3, 4], temp: [350, 175], mins: [40, 50], step: 10, src: ["Land O'Lakes", 'https://www.landolakes.com/recipe/6236/becky-s-butter-cake/'] },
+    { id: 'chipcookies', batter: 'light', mixKind: 'smooth', measure: { flour: '1c 2T', soda: '.25t', brownsugar: '.5c', butter: '.25c 2T', sugar: '.25c', egg: '1n', chips: '.5c .25c' }, mystery: ['soda'], extra: ['milk'], mix: [3, 4], temp: [325, 165], mins: [15, 20], step: 5, src: ["America's Test Kitchen Kids", 'https://www.americastestkitchen.com/recipes/15366-kids-chocolate-chip-cookies'] },
+    { id: 'banana_bread', batter: 'light', mixKind: 'lumpy', measure: { flour: '1c 1c', powder: '1t 1t', butter: '.5c .25c', sugar: '1c', egg: '2n', banana: '1n 1n 1n' }, mystery: ['powder'], extra: ['yeast', 'salt'], mix: [2, 3], temp: [350, 175], mins: [60, 65], step: 15, grams: { flour: 250, butter: 175, sugar: 200 }, src: ['The Bake School', 'https://bakeschool.com/banana-bread-without-baking-soda/'] },
+    { id: 'pretzels', batter: 'dough', mixKind: 'knead', measure: { yeast: '1T', water: '1c .5c', sugar: '1T', salt: '1T', flour: '1c 1c 1c 1c' }, mystery: ['yeast'], extra: ['powder', 'cocoa'], mix: [4, 6], temp: [425, 220], mins: [13, 15], step: 5, src: ['An Oregon Cottage', 'https://anoregoncottage.com/easy-no-knead-no-rise-soft-pretzels-kid/'] },
+    { id: 'applecake', batter: 'light', mixKind: 'smooth', measure: { flour: '1c', powder: '1t', butter: '.5c', sugar: '.333c .333c', egg: '2n', apple: '1n 1n' }, mystery: ['sugar', 'egg'], extra: ['yeast', 'salt'], mix: [3, 4], temp: [350, 175], mins: [40, 40], step: 10, src: ['Once Upon a Chef', 'https://www.onceuponachef.com/recipes/french-apple-cake.html'] },
+    { id: 'gingerbread', batter: 'ginger', mixKind: 'smooth', done: 'firm', measure: { butter: '.5c .5c', brownsugar: '1c 1c .5c', egg: '2n', ginger: '1T', cinnamon: '1t 1t', flour: '1c 1c 1c 1c' }, mystery: ['ginger'], extra: ['yeast', 'cocoa'], mix: [3, 4], temp: [350, 175], mins: [9, 12], step: 3, grams: { brownsugar: 500 }, src: ['Baker Bettie', 'https://bakerbettie.com/gingerbread-cookies-without-molasses/'] },
+    { id: 'choccake', batter: 'choc', mixKind: 'smooth', done: 'firm', measure: { flour: '1c 1c', cocoa: '1c', powder: '1t 1t', soda: '1t', butter: '.5c .5c', sugar: '1c 1c', egg: '2n 2n', milk: '1c .333c' }, mystery: ['egg'], extra: [], mix: [3, 4], temp: [350, 175], mins: [40, 45], step: 10, src: ['Rich Chocolate Cake, on Food.com', 'https://www.food.com/recipe/rich-chocolate-cake-23389'] },
   ];
-  const order = ['flour', 'sugar', 'butter', 'egg', 'milk', 'water', 'powder', 'yeast', 'salt', 'cocoa', 'chips', 'berries', 'banana', 'apple', 'spice'];
-  const MAX = 4;
+  // What one tap adds when a food is not on the card.
+  const spare = { milk: '.5c', cocoa: '.25c', yeast: '1p', berries: '.5c', powder: '1t', egg: '1n', salt: '1t' };
+  const parts = (text) => text.split(' ').map((p) => { const [, n, unit] = p.match(/^([\d.]+)(\w)$/); return { n: Number(n), unit }; });
+  for (const r of recipes) {
+    r.parts = Object.fromEntries(Object.entries(r.measure).map(([id, text]) => [id, parts(text)]));
+    r.need = Object.fromEntries(Object.entries(r.parts).map(([id, p]) => [id, p.length]));
+    r.bake = [Math.ceil(r.mins[0] / r.step), Math.floor(r.mins[1] / r.step)];
+  }
+  // The measure that tap number k (from 0) adds. Taps past the card repeat its last measure.
+  const part = (r, id, k) => { const p = r.parts[id] || parts(spare[id]); return p[Math.min(k, p.length - 1)]; };
+  // Adds up measures of the same unit: [1 cup, 1/4 cup] is one entry, [1 cup, 2 tablespoons] is two.
+  const sum = (list) => list.reduce((out, p) => {
+    const same = out.find((o) => o.unit === p.unit);
+    if (same) same.n += p.n; else out.push({ ...p });
+    return out;
+  }, []);
+  const order = ['flour', 'sugar', 'brownsugar', 'butter', 'egg', 'milk', 'water', 'powder', 'soda', 'yeast', 'salt', 'cocoa', 'chips', 'berries', 'banana', 'apple', 'ginger', 'cinnamon'];
+  const room = (S, id) => (S.bowl[id] || 0) < (recipe(S).need[id] || 0) + 2;
   const recipe = (S) => recipes[S.level];
   const shelf = (r) => order.filter((id) => r.need[id] || r.extra.includes(id));
   const zone = (n, [lo, hi]) => (n < lo ? 'under' : n > hi ? 'over' : 'good');
@@ -33,7 +50,7 @@
   const over = (S, id) => (S.bowl[id] || 0) >= (recipe(S).need[id] || 0);
 
   window.GAME_RULES = {
-    recipes, shelf, zone, misses,
+    recipes, shelf, zone, misses, part, sum,
     init(seed) {
       const level = (Math.max(1, Math.trunc(seed)) - 1) % recipes.length;
       return { level, stage: 'add', bowl: {}, added: [], stirs: 0, waits: 0, result: null };
@@ -42,10 +59,10 @@
     actions(S) {
       const listen = { id: 'listen', idle: true };
       if (S.stage === 'add') return [
-        ...shelf(recipe(S)).filter((id) => (S.bowl[id] || 0) < MAX).map((id) => ({ id: `add-${id}`, type: 'add', item: id })),
+        ...shelf(recipe(S)).filter((id) => room(S, id)).map((id) => ({ id: `add-${id}`, type: 'add', item: id })),
         ...(S.added.length ? [{ id: 'undo' }, { id: 'mix' }] : []), listen];
       if (S.stage === 'mix') return [...(S.stirs < 12 ? [{ id: 'stir' }] : []), ...(S.stirs ? [{ id: 'bake' }] : []), listen];
-      return [...(S.waits < 9 ? [{ id: 'wait' }] : []), ...(S.waits ? [{ id: 'out' }] : []), listen];
+      return [...(S.waits < recipe(S).bake[1] + 4 ? [{ id: 'wait' }] : []), ...(S.waits ? [{ id: 'out' }] : []), listen];
     },
     apply(S, a) {
       if (a.item) { S.bowl[a.item] = (S.bowl[a.item] || 0) + 1; S.added.push(a.item); }
@@ -73,7 +90,7 @@
     tags(S, a) {
       const r = recipe(S);
       if (a.item) {
-        const rule = { powder: 'K2', yeast: 'K2', egg: 'K3' }[a.item] || 'K1';
+        const rule = { powder: 'K2', soda: 'K2', yeast: 'K2', egg: 'K3' }[a.item] || 'K1';
         return [`${rule}:${over(S, a.item) ? 'violate' : 'follow'}`];
       }
       if (a.id === 'mix') return misses(S).length ? ['K1:violate'] : ['K1:follow'];

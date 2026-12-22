@@ -20,6 +20,28 @@
   const isOpen = (i) => i === 0 || starsOf(i - 1) >= 2;
   const still = () => save.set.calm || FAST;
 
+  // ---- kitchen amounts -----------------------------------------------------------------------
+  // Written the way measuring cups are printed: 2 1/4 cups.
+  function number(n) {
+    const whole = Math.floor(n + 0.01), rest = n - whole;
+    const f = [[0.25, '1/4'], [1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [0.75, '3/4']].find(([v]) => Math.abs(v - rest) < 0.02)?.[1];
+    return [whole || '', f].filter(Boolean).join(' ');
+  }
+  const amount = (list, id) => list.map(({ n, unit }) => `${number(n)} ${t(`unit.${unit === 'n' ? id : unit}`).split('|')[n > 1.01 ? 1 : 0]}`).join(' and ');
+  const total = (r, id) => (r.parts[id] ? amount(R.sum(r.parts[id]), id) : '');
+  const minutes = (r) => { const [a, b] = r.mins; return t(a === b ? 'bake.one' : 'bake.range', { a, b }); };
+  // Grams in one cup, from the King Arthur Baking ingredient weight chart. Milk and water are in milliliters.
+  const CUP = { flour: 120, sugar: 198, brownsugar: 213, butter: 227, cocoa: 84, chips: 170, berries: 142, milk: 240, water: 240 };
+  function metric(r, id) {
+    const p = r.parts[id];
+    if (r.grams?.[id]) return `${r.grams[id]} g`;
+    if (!CUP[id] || (id !== 'butter' && !p.some((x) => x.unit === 'c'))) return '';
+    return `${Math.round(p.reduce((n, x) => n + x.n * CUP[id] / (x.unit === 'T' ? 16 : 1), 0) / 5) * 5} ${id === 'milk' || id === 'water' ? 'ml' : 'g'}`;
+  }
+  // A cup for cups, a big spoon for tablespoons, a small spoon for teaspoons.
+  const tool = (unit) => unit === 'c' ? '<svg class="tool" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13l-1.5 13h-10zM16 8h6"/></svg>'
+    : 'Tt'.includes(unit) ? `<svg class="tool" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7" cy="12" rx="${unit === 'T' ? 6 : 3.6}" ry="${unit === 'T' ? 5 : 3}"/><path d="M${unit === 'T' ? 13 : 10.6} 12h${unit === 'T' ? 10 : 9}"/></svg>` : '';
+
   // ---- voice: reads the words and lights up each one -----------------------------------------
   const synth = window.speechSynthesis;
   const wordsHtml = (text) => text.split(' ').map((w) => `<span>${w}</span>`).join(' ');
@@ -77,7 +99,7 @@
       const col = row % 2 ? cols - 1 - n : n;
       return [(col + 0.5) / cols * 100, top + (rows > 1 ? row / (rows - 1) : 0) * (bottom - top) + (n % 2 ? 4 : 0)];
     };
-    const [wx, wy] = at(6, 31, 74), [tx, ty] = at(3, 19, 81);
+    const [wx, wy] = at(6, 30, 70), [tx, ty] = at(3, 19, 81);
     return `--wx:${wx}%;--wy:${wy}%;--tx:${tx}%;--ty:${ty}%`;
   }
   function drawMap() {
@@ -94,6 +116,7 @@
           <b>${name}</b></button>`;
       }).join('')}`;
     drawPath();
+    if (earned().length) $('map').insertAdjacentHTML('beforeend', `<button class="btn yellow" id="cards">${t('action.book')}</button>`);
     // On a small screen the road is taller than the page, so start at the recipe to play next.
     $('map').querySelector('.next')?.scrollIntoView({ block: 'center' });
     say(t(all ? 'map.all' : 'map.say'));
@@ -121,6 +144,32 @@
     svg.innerHTML = tiles;
   }
 
+  // ---- real recipe cards ---------------------------------------------------------------------
+  const earned = () => R.recipes.map((_, i) => i).filter((i) => starsOf(i) >= 2);
+  const listOf = (key) => t(key).split('|').filter(Boolean);
+  function openBook(i) {
+    const r = R.recipes[i], box = $('book');
+    box.innerHTML = `<div class="book-top"><h2>${t('book.title')}</h2><button class="btn white" id="shut">${t('action.close')}</button></div>
+      <div class="tabs">${earned().map((n) => `<button class="tab" data-card="${n}" ${n === i ? 'aria-current="true"' : ''}><img src="${img(R.recipes[n].id)}" alt="">${t(`recipe.${R.recipes[n].id}`)}</button>`).join('')}</div>
+      <article class="real" style="--c:${COLORS[i % 6]}">
+        <header><img src="${img(r.id)}" alt=""><div><h1>${t(`recipe.${r.id}`)}</h1><dl>
+          ${[['makes', t(`makes.${r.id}`)], ['oven', `${r.temp[0]}°F (${r.temp[1]}°C)`], ['time', minutes(r)], ['pan', t(`pan.${r.id}`)]].map(([k, v]) => `<div><dt>${t(`book.${k}`)}</dt><dd>${v}</dd></div>`).join('')}</dl></div></header>
+        <section class="safe"><h3>${t('book.safe')}</h3><ul>${listOf('safe').map((s) => `<li>${s}</li>`).join('')}</ul></section>
+        <section><h3>${t('book.need')}</h3><ul class="amounts">${Object.keys(r.need).map((id) => `<li><img src="${img(id)}" alt=""><span><b>${total(r, id)}</b> ${'egg banana apple'.includes(id) ? '' : t(`name.${id}`).toLowerCase()}${metric(r, id) ? ` <small>${metric(r, id)}</small>` : ''}</span></li>`).join('')}</ul>
+          ${listOf(`also.${r.id}`).length ? `<h3>${t('book.also')}</h3><ul class="also">${listOf(`also.${r.id}`).map((s) => `<li>${s}</li>`).join('')}</ul>` : ''}
+          <p>${t('book.level')} ${r.parts.butter?.some((p) => p.n === 0.5) ? t('book.stick') : ''}</p></section>
+        <section><h3>${t('book.steps')}</h3><p class="tip">${t('book.tip')}</p><ol>${listOf(`make.${r.id}`).map((s) => {
+          const hand = s[0] === '*', text = s.replace('*', '');
+          return `<li><button class="do" aria-pressed="false"><i aria-hidden="true"></i><span>${text}${hand ? ` <em>${t('book.hand')}</em>` : ''}</span></button></li>`;
+        }).join('')}</ol></section>
+        <p class="src">${t('book.src')} <a href="${r.src[1]}" target="_blank" rel="noopener">${r.src[0]}</a></p>
+      </article>${window.top === window.self ? `<button class="btn blue" id="print">${t('action.print')}</button>` : ''}`;
+    if (!box.open) box.showModal();
+    box.scrollTop = 0;
+    box.querySelector('.tab[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  $('book').addEventListener('close', () => synth?.cancel());
+
   // ---- one bake ------------------------------------------------------------------------------
   const recipe = () => R.recipes[K.S.level];
   function begin(level) {
@@ -131,8 +180,8 @@
   }
   const EAR = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
   const ear = (attr) => `<button class="btn blue ear" ${attr} aria-label="${t('action.read')}">${EAR}<span>${t('action.read')}</span></button>`;
-  const btn = (action, key, cls = '') => K.api.legalActions().some((a) => a.id === action)
-    ? `<button class="btn ${cls}" data-ga-action="${action}">${t(key)}</button>` : '';
+  const btn = (action, key, cls = '', vars) => K.api.legalActions().some((a) => a.id === action)
+    ? `<button class="btn ${cls}" data-ga-action="${action}">${t(key, vars)}</button>` : '';
 
   function mixLook(S) { return R.zone(S.stirs, recipe().mix); }
   function bakeLook(S) {
@@ -168,8 +217,8 @@
       const count = t('card.count', { have, need });
       return `<li class="${ok ? 'ok' : ''} ${have > need ? 'much' : ''} ${hidden ? 'mystery' : ''}">
         ${hidden ? '<em>?</em>' : `<img src="${img(id)}" alt="">`}
-        <span>${hidden ? t(`job.${id}`) : t(`name.${id}`)}</span>
-        <strong aria-label="${ok ? t('card.done') : count}">${ok ? '✓' : hidden && r.mystery.length ? `×${need}` : `${have}/${need}`}</strong></li>`;
+        <span>${hidden ? t(`job.${id}`) : t(`name.${id}`)}<small>${total(r, id)}</small></span>
+        <strong aria-label="${ok ? t('card.done') : count}">${ok ? '✓' : `${have}/${need}`}</strong></li>`;
     }).join('')}</ul></aside>`;
   }
 
@@ -177,15 +226,15 @@
     const r = recipe(), { missed, mix, bake, stars } = S.result, m = missed[0];
     const low = (id) => t(`name.${id}`).toLowerCase();
     const lines = [
-      [!m, !m ? t('end.add.good') : m.more ? t('end.add.more', { name: low(m.id), job: t(`job.${m.id}`) }) : t('end.add.less', { name: low(m.id) })],
-      [mix === 'good', t(`end.mix.${mix}`)], [bake === 'good', t(`end.bake.${bake}`)]];
+      [!m, !m ? t('end.add.good') : m.more ? t('end.add.more', { name: low(m.id), total: total(r, m.id), job: t(`job.${m.id}`) }) : r.need[m.id] ? t('end.add.less', { name: low(m.id), total: total(r, m.id) }) : t('end.add.none', { name: t(`name.${m.id}`) })],
+      [mix === 'good', t(`end.mix.${mix}`)], [bake === 'good', t(`end.bake.${bake}`, { mins: minutes(r) })]];
     const won = stars >= 2, more = isOpen(S.level + 1) && S.level + 1 < R.recipes.length;
     const pic = `<img src="${img(m ? `${r.id}Oops` : r.id)}" alt="${t(`recipe.${r.id}`)}" style="filter:${bake === 'good' ? 'none' : bakeFilter(S)}">`;
     return `<div class="result"><div class="plate-wrap">${won ? `<button class="plate" id="plate" aria-label="${t('end.sprinkle')}">${pic}</button><p class="tip">${t('end.sprinkle')}</p>` : `<div class="plate">${pic}</div>`}</div>
       <div class="panel"><div role="img" aria-label="${t('end.stars', { stars })}">${starRow(stars)}</div>
       <ul class="why">${lines.map(([ok, text]) => `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? '✓' : '↻'}</i>${text}</li>`).join('')}</ul>
       <div class="row">${won && more ? `<button class="btn big pink" data-go="${S.level + 1}">${t('action.next')}</button>` : ''}
-      <button class="btn ${won ? 'blue' : 'big pink'}" data-go="${S.level}" data-ga-ui="restart" data-ga-restart>${t('action.again')}</button></div></div></div>`;
+      <button class="btn ${won ? 'blue' : 'big pink'}" data-go="${S.level}" data-ga-ui="restart" data-ga-restart>${t('action.again')}</button>${won ? `<button class="btn yellow" data-card="${S.level}">${t('action.card')}</button>` : ''}</div></div></div>`;
   }
 
   function render() {
@@ -196,15 +245,16 @@
       const ready = !R.misses(S).length;
       body = `<div class="bench">${cardHtml(S)}${bowlHtml(S)}</div>
         <div class="shelf">${R.shelf(r).map((id) => {
-          const inner = `<img src="${img(id)}" alt=""><b>${t(`name.${id}`)}</b>`;
+          const next = R.part(r, id, S.bowl[id] || 0);
+          const inner = `<img src="${img(id)}" alt="">${tool(next.unit)}<b>${t(`name.${id}`)}</b><small>${amount([next], id)}</small>`;
           return K.api.legalActions().some((a) => a.item === id) ? `<button class="food" data-ga-action="add-${id}">${inner}</button>` : `<div class="food full">${inner}</div>`;
         }).join('')}</div>
         <div class="row">${btn('undo', 'action.undo', 'white')}${btn('mix', 'action.mix', ready ? 'big pink glow' : 'yellow')}</div>`;
     } else if (S.stage === 'mix') {
       body = `<div class="bench solo">${bowlHtml(S)}</div><div class="row">${btn('bake', 'action.bake', `big ${mixLook(S) === 'good' ? 'pink glow' : 'yellow'}`)}</div>`;
     } else if (S.stage === 'bake') {
-      body = `<div class="bench solo"><div class="oven"><img src="${img(`${r.id}Oven`)}" alt="${t(`recipe.${r.id}`)}" style="filter:${bakeFilter(S)}"></div></div>
-        <div class="row">${btn('wait', 'action.wait', 'big yellow')}${btn('out', 'action.out', 'big pink')}</div>`;
+      body = `<div class="bench solo"><div class="oven"><img src="${img(`${r.id}Oven`)}" alt="${t(`recipe.${r.id}`)}" style="filter:${bakeFilter(S)}"><b class="clock">${S.waits ? t('bake.clock', { n: S.waits * r.step }) : t('bake.zero')}</b></div></div>
+        <div class="row">${btn('wait', 'action.wait', 'big yellow', { n: r.step })}${btn('out', 'action.out', 'big pink')}</div>`;
     } else body = resultHtml(S);
     $('bake').innerHTML = `<nav><button class="btn white" id="home">${t('action.map')}</button>
         <h2>${t(`recipe.${r.id}`)}</h2>
@@ -220,7 +270,8 @@
     if (id === 'undo') return t('say.undo');
     if (S.stage === 'add') {
       const food = S.added.at(-1), have = S.bowl[food], need = r.need[food] || 0;
-      const fact = `${t(`name.${food}`)}. ${t(`job.${food}`)}`;
+      const name = t(`name.${food}`), job = t(`job.${food}`);
+      const fact = have === need && need > 1 ? t('say.total', { name, total: total(r, food), job }) : t('say.part', { name, amount: amount([R.part(r, food, have - 1)], food), job });
       if (!need) return t('say.notcard', { name: t(`name.${food}`) });
       if (have > need) return t('say.much');
       if (!R.misses(S).length) return t('say.ready');
@@ -231,7 +282,7 @@
       const z = mixLook(S);
       return t(z === 'good' ? `look.good.${r.mixKind}` : `look.${z}`);
     }
-    if (S.stage === 'bake') return S.waits ? t(bakeLook(S)) : t('say.bake');
+    if (S.stage === 'bake') return S.waits ? t(bakeLook(S)) : `${r.rest ? `${t('say.rest')} ` : ''}${t('say.bake', { f: r.temp[0], mins: minutes(r) })}`;
     return t(`end.${S.result.stars}`);
   }
 
@@ -299,13 +350,21 @@
   }
 
   // Show the press at once, even for buttons that only speak.
-  const press = (on) => (e) => { const el = on ? e.target.closest('[data-ga-action]') : document.querySelector('[aria-pressed]'); if (on) el?.setAttribute('aria-pressed', 'true'); else el?.removeAttribute('aria-pressed'); };
+  const press = (on) => (e) => { const el = on ? e.target.closest('[data-ga-action]') : document.querySelector('[data-ga-action][aria-pressed]'); if (on) el?.setAttribute('aria-pressed', 'true'); else el?.removeAttribute('aria-pressed'); };
   document.body.addEventListener('pointerdown', press(true));
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => setTimeout(press(false), 150));
   document.body.addEventListener('click', (e) => {
     const el = e.target.closest('button');
     if (!el) return;
     if (el.dataset.gaAction) return act(el.dataset.gaAction, el);
+    if (el.dataset.card) return openBook(Number(el.dataset.card));
+    if (el.id === 'cards') return openBook(earned().at(-1));
+    if (el.id === 'shut') return $('book').close();
+    if (el.id === 'print') return print();
+    if (el.classList.contains('do')) {
+      el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true');
+      return speak(el.textContent);
+    }
     if (el.dataset.go) return begin(Number(el.dataset.go));
     if (el.dataset.level) {
       const i = Number(el.dataset.level);

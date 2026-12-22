@@ -8,11 +8,11 @@
    "statement": "Each ingredient goes in at a measured amount.",
    "kind": "skill",
    "boundary": "simplified",
-   "boundaryNote": "Scoops are game units, not real kitchen amounts.",
+   "boundaryNote": "Amounts, oven heat and times come from the published recipe named in rules.js. Salt under 1 teaspoon, vanilla and toppings appear only on the take-home card.",
    "misconception": "More is always better.",
    "source": "Texas 4-H, Functions of Ingredients fact sheet, https://texas4-h.tamu.edu/wp-content/uploads/food_nutrition_fact_sheet_functions_of_ingredients.pdf (found by web search, summary only; wording not checked against the full text)",
    "dependsOn": [],
-   "mechanic": "Scoops that differ from the card cost a star and show a failed bake.",
+   "mechanic": "Measures that differ from the card cost a star and show a failed bake.",
    "verification": "rules.test.mjs"
   },
   {

@@ -1,7 +1,7 @@
 // Run: node --test rules.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 globalThis.window = globalThis;
 await import('./game/rules.js');
 const R = globalThis.GAME_RULES;
@@ -61,6 +61,34 @@ test('every food and recipe has words and pictures', () => {
     for (const id of R.shelf(r)) assert.ok(text[`name.${id}`] && text[`job.${id}`], id);
   }
 });
+test('the card shows the amounts of the source recipe', () => {
+  // Copied by hand from each source page, apart from the salt, vanilla and toppings on the take-home card.
+  const source = {
+    cookies: 'butter 1c, sugar 0.5c, egg 1n, flour 2c | 350 15-15',
+    muffins: 'butter 0.5c, sugar 1c, egg 2n, powder 2t, flour 2c, milk 0.5c, berries 2.5c | 375 25-30',
+    brownies: 'butter 1c, sugar 2.25c, egg 4n, cocoa 1c, flour 1c | 350 26-32',
+    cupcakes: 'flour 1.5c, powder 1.5t, egg 2n, sugar 0.67c, butter 0.75c, milk 0.5c | 350 18-20',
+    bread: 'flour 3c, milk 1c, butter 2T, sugar 2T, salt 1.25t, yeast 1p | 350 30-35',
+    cake: 'flour 3c, powder 2t, sugar 2c, butter 1c, egg 4n, milk 1c | 350 40-50',
+    chipcookies: 'flour 1c+2T, soda 0.25t, brownsugar 0.5c, butter 0.25c+2T, sugar 0.25c, egg 1n, chips 0.75c | 325 15-20',
+    banana_bread: 'flour 2c, powder 2t, butter 0.75c, sugar 1c, egg 2n, banana 3n | 350 60-65',
+    pretzels: 'yeast 1T, water 1.5c, sugar 1T, salt 1T, flour 4c | 425 13-15',
+    applecake: 'flour 1c, powder 1t, butter 0.5c, sugar 0.67c, egg 2n, apple 2n | 350 40-40',
+    gingerbread: 'butter 1c, brownsugar 2.5c, egg 2n, ginger 1T, cinnamon 2t, flour 4c | 350 9-12',
+    choccake: 'flour 2c, cocoa 1c, powder 2t, soda 1t, butter 1c, sugar 2c, egg 4n, milk 1.33c | 350 40-45',
+  };
+  for (const r of R.recipes) {
+    const foods = Object.entries(r.parts).map(([id, p]) => `${id} ${R.sum(p).map((x) => Math.round(x.n * 100) / 100 + x.unit).join('+')}`).join(', ');
+    assert.equal(`${foods} | ${r.temp[0]} ${r.mins.join('-')}`, source[r.id], r.id);
+    assert.ok(r.bake[0] <= r.bake[1], `${r.id}: a tap lands inside the real time`);
+    for (const k of ['make', 'also', 'makes', 'pan']) assert.ok(`${k}.${r.id}` in text, `${k}.${r.id}`);
+  }
+});
+test('no picture is left over', () => {
+  const css = readFileSync(new URL('./game/style.css', import.meta.url), 'utf8');
+  const used = new Set(['bowlEmpty', ...R.recipes.flatMap((r) => [r.id, `${r.id}Oven`, `${r.id}Oops`, `${r.batter}Lumpy`, `${r.batter}Smooth`, ...R.shelf(r)]), ...[...css.matchAll(/assets\/(\w+)\.webp/g)].map((m) => m[1])]);
+  for (const f of readdirSync(new URL('./game/assets/', import.meta.url))) if (f.endsWith('.webp')) assert.ok(used.has(f.slice(0, -5)), f);
+});
 test('text stays short: no sentence over 14 words', () => {
-  for (const [k, v] of Object.entries(text)) for (const s of v.split(/[.!?]/)) assert.ok(s.trim().split(/\s+/).length <= 14, `${k}: ${s}`);
+  for (const [k, v] of Object.entries(text)) for (const s of v.split(/[.!?|]/)) assert.ok(s.trim().split(/\s+/).length <= 14, `${k}: ${s}`);
 });

@@ -1,7 +1,7 @@
 # Candy Bakery
 
 A baking game for children, made to be easy to read and easy to focus on.
-Scoop, mix and bake twelve treats. Two of three stars open the next recipe.
+Measure, mix and bake twelve treats with real kitchen amounts. Two of three stars open the next recipe and win its real recipe card, to bake from at home with a grown-up.
 
 ## Play
 
@@ -16,6 +16,11 @@ Stars and settings are saved in the browser.
 ## Check the rules
 
     node --test rules.test.mjs
+
+## Recipes
+
+Amounts, oven heat and baking times come from published recipes. Each one is named and linked in `game/rules.js` and on its card. A test checks the amounts.
+Gram weights use the [King Arthur Baking chart](https://www.kingarthurbaking.com/learn/ingredient-weight-chart), unless the recipe gives its own.
 
 ## Credits
 

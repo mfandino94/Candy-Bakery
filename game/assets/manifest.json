@@ -674,22 +674,6 @@
    }
   },
   {
-   "path": "spice.webp",
-   "kind": "texture",
-   "size": {
-    "w": 360,
-    "h": 360
-   },
-   "derivedFrom": "map.webp",
-   "source": {
-    "kind": "generated",
-    "provider": "Z-Image-Turbo (local ComfyUI)",
-    "prompt": "A small clear glass bowl of brown ground spice powder, with a knobbly piece of fresh ginger root and two cinnamon sticks beside it, centred, seen from slightly above, filling most of the frame, on a plain seamless lemon yellow background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
-    "seed": 21,
-    "license": "own"
-   }
-  },
-  {
    "path": "gingerLumpy.webp",
    "kind": "texture",
    "size": {
@@ -1006,6 +990,70 @@
     "provider": "Z-Image-Turbo (local ComfyUI)",
     "prompt": "A very thin flat chocolate cake like a pancake, only one centimetre high, with a cracked sunken crater in the middle, no frosting, on a white cake stand, on a bright pink table, colourful wrapped sweets and lollipops softly blurred in the background, bright cheerful pastel candy colours. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
     "seed": 21,
+    "license": "own"
+   }
+  },
+  {
+   "path": "brownsugar.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A clear glass bowl heaped with moist soft golden brown sugar, centred, seen from slightly above, filling most of the frame, on a plain seamless sky blue background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "soda.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small white ceramic dish of fine bright white powder with a small metal measuring spoon resting in it, centred, seen from slightly above, filling most of the frame, on a plain seamless coral orange background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "ginger.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small glass bowl of pale tan ground ginger powder beside a knobbly piece of fresh ginger root, centred, seen from slightly above, filling most of the frame, on a plain seamless lemon yellow background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
+    "license": "own"
+   }
+  },
+  {
+   "path": "cinnamon.webp",
+   "kind": "texture",
+   "size": {
+    "w": 360,
+    "h": 360
+   },
+   "derivedFrom": "map.webp",
+   "source": {
+    "kind": "generated",
+    "provider": "Z-Image-Turbo (local ComfyUI)",
+    "prompt": "A small glass bowl of reddish brown ground cinnamon powder beside two cinnamon sticks, centred, seen from slightly above, filling most of the frame, on a plain seamless soft pink background with a soft shadow. Real photograph, professional food photography, natural soft window light, shallow depth of field, crisp detail, realistic textures. No text, no labels, no people.",
+    "seed": 7,
     "license": "own"
    }
   }
