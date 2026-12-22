@@ -70,6 +70,16 @@
   }
   const starRow = (n) => `<span class="stars" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
+  // Recipes snake back and forth: rows of six on a wide screen, rows of three on a tall one.
+  function spot(i) {
+    const at = (cols, top, bottom) => {
+      const row = Math.floor(i / cols), n = i % cols, rows = Math.ceil(R.recipes.length / cols);
+      const col = row % 2 ? cols - 1 - n : n;
+      return [(col + 0.5) / cols * 100, top + (rows > 1 ? row / (rows - 1) : 0) * (bottom - top) + (n % 2 ? 4 : 0)];
+    };
+    const [wx, wy] = at(6, 31, 74), [tx, ty] = at(3, 19, 81);
+    return `--wx:${wx}%;--wy:${wy}%;--tx:${tx}%;--ty:${ty}%`;
+  }
   function drawMap() {
     show('map');
     const all = R.recipes.every((_, i) => starsOf(i) >= 2);
@@ -79,11 +89,13 @@
         const name = t(`recipe.${r.id}`), open = isOpen(i);
         const note = open ? t('map.open', { stars: starsOf(i) }) : t('map.locked', { name: t(`recipe.${R.recipes[i - 1].id}`) });
         const next = open && !starsOf(i);
-        return `<button class="node n${i} ${open ? '' : 'locked'} ${next ? 'next' : ''}" data-level="${i}" aria-label="${name}. ${note}" style="--c:${COLORS[i]}">
+        return `<button class="node ${open ? '' : 'locked'} ${next ? 'next' : ''}" data-level="${i}" aria-label="${name}. ${note}" style="--c:${COLORS[i % 6]};${spot(i)}">
           <img src="${img(r.id)}" alt="">${open ? starRow(starsOf(i)) : '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'}
           <b>${name}</b></button>`;
       }).join('')}`;
     drawPath();
+    // On a small screen the road is taller than the page, so start at the recipe to play next.
+    $('map').querySelector('.next')?.scrollIntoView({ block: 'center' });
     say(t(all ? 'map.all' : 'map.say'));
   }
   // A winding road of candy tiles through the middle of every recipe button.
@@ -92,11 +104,10 @@
     if (!svg) return;
     const box = $('map').getBoundingClientRect();
     const at = [...$('map').querySelectorAll('.node img')].map((n) => { const b = n.getBoundingClientRect(); return [b.x + b.width / 2 - box.x, b.y + b.height / 2 - box.y]; });
-    const tall = box.height > box.width;
     const d = at.map(([x, y], i) => {
       if (!i) return `M${x} ${y}`;
       const [px, py] = at[i - 1];
-      return tall ? `C${px} ${(py + y) / 2} ${x} ${(py + y) / 2} ${x} ${y}` : `C${(px + x) / 2} ${py} ${(px + x) / 2} ${y} ${x} ${y}`;
+      return Math.abs(y - py) > Math.abs(x - px) ? `C${px} ${(py + y) / 2} ${x} ${(py + y) / 2} ${x} ${y}` : `C${(px + x) / 2} ${py} ${(px + x) / 2} ${y} ${x} ${y}`;
     }).join('');
     svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
     svg.innerHTML = `<path d="${d}" fill="none"/>`;
@@ -127,7 +138,7 @@
   function bakeLook(S) {
     const r = recipe(), z = R.zone(S.waits, r.bake);
     if (z === 'over') return 'look.dark';
-    if (z === 'good') return r.batter === 'choc' ? 'look.crackly' : 'look.golden';
+    if (z === 'good') return `look.${r.done || 'golden'}`;
     return S.waits === r.bake[0] - 1 ? 'look.nearly' : 'look.raw';
   }
   // Pale before the good time, true color during it, darker with every wait after it.
@@ -152,7 +163,7 @@
 
   function cardHtml(S) {
     const r = recipe();
-    return `<aside class="card" style="--c:${COLORS[S.level]}"><h3>${t('card.title')}</h3><ul>${Object.entries(r.need).map(([id, need]) => {
+    return `<aside class="card" style="--c:${COLORS[S.level % 6]}"><h3>${t('card.title')}</h3><ul>${Object.entries(r.need).map(([id, need]) => {
       const have = S.bowl[id] || 0, hidden = r.mystery.includes(id) && have < need, ok = have === need;
       const count = t('card.count', { have, need });
       return `<li class="${ok ? 'ok' : ''} ${have > need ? 'much' : ''} ${hidden ? 'mystery' : ''}">

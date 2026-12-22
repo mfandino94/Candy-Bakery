@@ -1,17 +1,24 @@
 // Pure rules. One episode is one bake, and the seed picks the recipe (kernel seeds start at 1).
 // Nothing is timed: the oven only moves on when the player waits.
 (() => {
+  // done: how the oven line describes a finished bake that does not turn golden.
   // need: scoops. mystery: the recipe card hides this one and shows only its job.
   // mix / bake: the [first, last] stir and wait that turn out well.
   const recipes = [
     { id: 'cookies', batter: 'light', mixKind: 'smooth', need: { flour: 2, sugar: 1, butter: 1, egg: 1 }, mystery: [], extra: [], mix: [3, 4], bake: [3, 4] },
     { id: 'muffins', batter: 'light', mixKind: 'lumpy', need: { flour: 2, sugar: 1, milk: 1, egg: 1, berries: 1, powder: 1 }, mystery: ['powder'], extra: ['cocoa'], mix: [2, 3], bake: [4, 5] },
-    { id: 'brownies', batter: 'choc', mixKind: 'lumpy', need: { sugar: 2, cocoa: 1, flour: 1, butter: 1, egg: 2 }, mystery: ['egg'], extra: ['milk', 'yeast'], mix: [2, 3], bake: [3, 4] },
+    { id: 'brownies', batter: 'choc', mixKind: 'lumpy', done: 'crackly', need: { sugar: 2, cocoa: 1, flour: 1, butter: 1, egg: 2 }, mystery: ['egg'], extra: ['milk', 'yeast'], mix: [2, 3], bake: [3, 4] },
     { id: 'cupcakes', batter: 'light', mixKind: 'smooth', need: { flour: 2, butter: 1, egg: 1, milk: 1, powder: 1, sugar: 2 }, mystery: ['sugar'], extra: ['cocoa', 'berries'], mix: [3, 4], bake: [4, 5] },
     { id: 'bread', batter: 'dough', mixKind: 'knead', need: { flour: 3, milk: 1, sugar: 1, yeast: 1 }, mystery: ['yeast'], extra: ['egg', 'cocoa'], mix: [6, 8], bake: [5, 6] },
     { id: 'cake', batter: 'light', mixKind: 'smooth', need: { flour: 3, sugar: 2, milk: 1, butter: 1, egg: 2, powder: 1 }, mystery: ['egg', 'powder'], extra: ['yeast', 'cocoa'], mix: [3, 4], bake: [5, 6] },
+    { id: 'chipcookies', batter: 'light', mixKind: 'smooth', need: { flour: 2, sugar: 1, egg: 1, chips: 2, butter: 1 }, mystery: ['butter'], extra: ['milk', 'cocoa'], mix: [3, 4], bake: [3, 4] },
+    { id: 'banana_bread', batter: 'light', mixKind: 'lumpy', need: { flour: 2, butter: 1, egg: 1, banana: 2, powder: 1 }, mystery: ['powder'], extra: ['yeast', 'salt'], mix: [2, 3], bake: [5, 6] },
+    { id: 'pretzels', batter: 'dough', mixKind: 'knead', need: { flour: 3, water: 1, butter: 1, yeast: 1, salt: 1 }, mystery: ['yeast', 'salt'], extra: ['powder', 'cocoa'], mix: [6, 8], bake: [4, 5] },
+    { id: 'applecake', batter: 'light', mixKind: 'smooth', need: { flour: 2, butter: 1, apple: 2, powder: 1, sugar: 1, egg: 2 }, mystery: ['sugar', 'egg'], extra: ['yeast', 'salt'], mix: [3, 4], bake: [5, 6] },
+    { id: 'gingerbread', batter: 'ginger', mixKind: 'smooth', done: 'firm', need: { flour: 3, sugar: 1, butter: 1, egg: 1, spice: 2 }, mystery: ['spice'], extra: ['salt', 'cocoa'], mix: [3, 4], bake: [3, 4] },
+    { id: 'choccake', batter: 'choc', mixKind: 'smooth', done: 'firm', need: { flour: 3, sugar: 2, cocoa: 2, milk: 1, egg: 2, powder: 1 }, mystery: ['egg', 'powder'], extra: ['yeast', 'salt'], mix: [3, 4], bake: [5, 6] },
   ];
-  const order = ['flour', 'sugar', 'butter', 'egg', 'milk', 'powder', 'yeast', 'cocoa', 'berries'];
+  const order = ['flour', 'sugar', 'butter', 'egg', 'milk', 'water', 'powder', 'yeast', 'salt', 'cocoa', 'chips', 'berries', 'banana', 'apple', 'spice'];
   const MAX = 4;
   const recipe = (S) => recipes[S.level];
   const shelf = (r) => order.filter((id) => r.need[id] || r.extra.includes(id));

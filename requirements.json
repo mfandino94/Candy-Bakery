@@ -5,14 +5,14 @@
  "requirements": [
   {
    "id": "R1",
-   "text": "Six recipes open one after another at two stars.",
+   "text": "Twelve recipes open one after another at two stars.",
    "source": "user",
    "quote": "Make it unlock different recipes as they progress.",
    "check": {
     "kind": "state",
     "seed": 1,
     "script": [],
-    "expect": "GAME_RULES.recipes.length === 6"
+    "expect": "GAME_RULES.recipes.length === 12"
    }
   },
   {

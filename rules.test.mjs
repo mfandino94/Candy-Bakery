@@ -1,4 +1,4 @@
-// Run: node --test games/candy-bakery/rules.test.mjs
+// Run: node --test rules.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

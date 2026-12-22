@@ -55,17 +55,17 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 #map { overflow: hidden; min-height: max(100dvh, 560px); }
 #map .saybar { position: absolute; left: 16px; top: 12px; max-width: min(640px, calc(100% - 96px)); z-index: 2; }
 #path { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 5px 5px #35203f55); }
-.node { position: absolute; translate: -50% -50%; width: clamp(112px, 14vw, 178px); border: 0; padding: 0; background: none; display: grid; justify-items: center; }
+.node { position: absolute; translate: -50% -50%; left: var(--wx); top: var(--wy); width: min(13vw, 21vh, 170px); min-width: 96px; border: 0; padding: 0; background: none; display: grid; justify-items: center; }
 .node img { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 7px solid #fff; outline: 6px solid var(--c); box-shadow: 0 10px 22px #35203f66; }
 .node b { margin-top: 10px; background: var(--cream); border-radius: 14px; padding: 3px 12px; line-height: 1.25; text-align: center; }
 .node .stars, .lock { margin-top: -24px; z-index: 1; }
 .node.locked img { filter: grayscale(.85) brightness(.72); }
 .lock { width: 46px; padding: 8px; background: #fff; border-radius: 50%; fill: var(--ink); stroke: var(--ink); stroke-width: 2.6; } .lock path { fill: none; }
 .next img { animation: hop 1s ease-in-out infinite alternate; } @keyframes hop { to { transform: scale(1.07); } }
-.n0 { left: 11%; top: 70%; } .n1 { left: 27%; top: 40%; } .n2 { left: 43%; top: 72%; } .n3 { left: 59%; top: 42%; } .n4 { left: 75%; top: 73%; } .n5 { left: 90%; top: 42%; }
 @media (orientation: portrait) {
-  #map { min-height: max(100dvh, 780px); }
-  .n0 { left: 26%; top: 87%; } .n1 { left: 74%; top: 75%; } .n2 { left: 26%; top: 62%; } .n3 { left: 74%; top: 49%; } .n4 { left: 26%; top: 36%; } .n5 { left: 74%; top: 23%; }
+  #map { min-height: max(100dvh, 1000px); }
+  .node { left: var(--tx); top: var(--ty); width: min(25vw, 13vh, 170px); }
+  .node b { padding: 3px 7px; letter-spacing: 0; }
 }
 .stars { display: inline-flex; background: var(--ink); border-radius: 20px; padding: 0 10px; } .stars i { font-style: normal; color: #8f7d99; line-height: 1.45; } .stars .on { color: #ffd84d; }
 
