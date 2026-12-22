@@ -14,6 +14,12 @@ Add `?seed=1` to `?seed=12` to the address to open a recipe directly.
 Won recipes also offer "Measure it myself", where the player picks each cup and spoon. That is `?seed=13` to `?seed=24`.
 Stars, crowns and settings are saved in the browser.
 
+## Install it as an app
+
+Open the game in Google Chrome and choose the install icon in the address bar, or **Install app** in the menu. It then opens in its own window and works without internet.
+This needs the game on its own web address (https) or on your own computer. It does not work inside another page.
+To put it online, upload the `game` folder to any web host.
+
 ## Check the rules
 
     node --test rules.test.mjs

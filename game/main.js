@@ -9,11 +9,11 @@
 
   // ---- saved stars and settings -------------------------------------------------------------
   const KEY = 'candy-bakery:v1';
-  const save = { stars: {}, gold: {}, set: { voice: true, sound: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, big: false } };
+  const save = { stars: {}, gold: {}, real: {}, set: { voice: true, sound: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, big: false } };
   try {
     const old = JSON.parse(localStorage.getItem(KEY)) || {};
     for (const r of R.recipes) if ([1, 2, 3].includes(old.stars?.[r.id])) save.stars[r.id] = old.stars[r.id];
-    for (const r of R.recipes) if (old.gold?.[r.id] === true) save.gold[r.id] = true;
+    for (const k of ['gold', 'real']) for (const r of R.recipes) if (old[k]?.[r.id] === true) save[k][r.id] = true;
     for (const k in save.set) if (typeof old.set?.[k] === 'boolean') save.set[k] = old.set[k];
   } catch { /* storage is blocked or damaged: play with a fresh save */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* play on without saving */ } };
@@ -47,10 +47,13 @@
   // ---- voice: reads the words and lights up each one -----------------------------------------
   const synth = window.speechSynthesis;
   const wordsHtml = (text) => text.split(' ').map((w) => `<span>${w}</span>`).join(' ');
-  function speak(text, box) {
+  // Some voices read 1/4 as a date. Each word stays one word, so the lit word still matches.
+  const PART = { '1/4': 'one-quarter', '1/3': 'one-third', '1/2': 'one-half', '2/3': 'two-thirds', '3/4': 'three-quarters' };
+  const aloud = (text) => text.replace(/(\d+ )?(\d\/\d)/g, (_, n, f) => (n ? `${n}and-${PART[f].replace('one', 'a')}` : PART[f]));
+  function speak(words, box) {
     if (!synth || FAST) return;
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const text = aloud(words), u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US'; u.rate = 0.9;
     const spans = box ? [...box.querySelectorAll('span')] : [];
     const light = (i) => spans.forEach((s, n) => s.classList.toggle('lit', n === i));
@@ -94,6 +97,7 @@
   }
   const starRow = (n) => `<span class="stars" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
+  const HEART = '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7-10 13z"/></svg>';
   const CROWN = '<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18l1.5-12-6 4.5L12 4l-4.5 7.5L1.5 7z"/></svg>';
 
   // Recipes snake back and forth: rows of six on a wide screen, rows of three on a tall one.
@@ -113,10 +117,10 @@
       <header class="saybar"><h2 id="say" aria-live="polite"></h2></header>
       ${R.recipes.map((r, i) => {
         const name = t(`recipe.${r.id}`), open = isOpen(i);
-        const gold = save.gold[r.id], note = open ? `${t('map.open', { stars: starsOf(i) })} ${gold ? t('map.crown') : ''}` : t('map.locked', { name: t(`recipe.${R.recipes[i - 1].id}`) });
+        const gold = save.gold[r.id], note = open ? `${t('map.open', { stars: starsOf(i) })} ${gold ? t('map.crown') : ''} ${save.real[r.id] ? t('map.real') : ''}` : t('map.locked', { name: t(`recipe.${R.recipes[i - 1].id}`) });
         const next = open && !starsOf(i);
         return `<button class="node ${open ? '' : 'locked'} ${next ? 'next' : ''} ${gold ? 'gold' : ''}" data-level="${i}" aria-label="${name}. ${note}" style="--c:${COLORS[i % 6]};${spot(i)}">
-          ${gold ? CROWN : ''}<img src="${img(r.id)}" alt="">${open ? starRow(starsOf(i)) : '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'}
+          ${gold ? CROWN : ''}${save.real[r.id] ? HEART : ''}<img src="${img(r.id)}" alt="">${open ? starRow(starsOf(i)) : '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'}
           <b>${name}</b></button>`;
       }).join('')}`;
     drawPath();
@@ -152,6 +156,7 @@
   const earned = () => R.recipes.map((_, i) => i).filter((i) => starsOf(i) >= 2);
   const listOf = (key) => t(key).split('|').filter(Boolean);
   const ticks = {};
+  let fresh = null; // the recipe whose heart just changed, so the map can be drawn again and show it
   // Floury hands cannot wake a phone, so the screen stays on while a card is open.
   let awake;
   async function keepAwake() {
@@ -160,29 +165,35 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && $('book').open) keepAwake(); });
   function openBook(i) {
-    const r = R.recipes[i], box = $('book'), steps = listOf(`make.${r.id}`);
+    const r = R.recipes[i], box = $('book'), steps = listOf(`make.${r.id}`), also = listOf(`also.${r.id}`), foods = Object.keys(r.need);
     // Ticks stay while the game is open, so closing the card does not lose the place. A finished card starts fresh.
-    if (!ticks[i] || ticks[i].size === steps.length) ticks[i] = new Set();
+    if (!ticks[i] || ticks[i].size === steps.length + also.length + foods.length) ticks[i] = new Set();
+    const tick = (key, inner) => `<li><button class="do" data-step="${i}:${key}" aria-pressed="${ticks[i].has(key)}">${inner}</button></li>`;
     box.innerHTML = `<div class="book-top"><h2>${t('book.title')}</h2><button class="btn white" id="shut">${t('action.close')}</button></div>
       <div class="tabs">${earned().map((n) => `<button class="tab" data-card="${n}" ${n === i ? 'aria-current="true"' : ''}><img src="${img(R.recipes[n].id)}" alt="">${t(`recipe.${R.recipes[n].id}`)}</button>`).join('')}</div>
       <article class="real" style="--c:${COLORS[i % 6]}">
         <header><img src="${img(r.id)}" alt=""><div><h1>${t(`recipe.${r.id}`)}</h1><dl>
           ${[['makes', t(`makes.${r.id}`)], ['oven', `${r.temp[0]}°F (${r.temp[1]}°C)`], ['time', minutes(r)], ['pan', t(`pan.${r.id}`)]].map(([k, v]) => `<div><dt>${t(`book.${k}`)}</dt><dd>${v}</dd></div>`).join('')}</dl></div></header>
-        <section class="safe"><h3>${t('book.safe')}</h3><ul>${listOf('safe').map((s) => `<li>${s}</li>`).join('')}</ul></section>
-        <section><h3>${t('book.need')}</h3><ul class="amounts">${Object.keys(r.need).map((id) => `<li><img src="${img(id)}" alt=""><span><b>${total(r, id)}</b> ${'egg banana apple'.includes(id) ? '' : t(`name.${id}`).toLowerCase()}${metric(r, id) ? ` <small>${metric(r, id)}</small>` : ''}</span></li>`).join('')}</ul>
-          ${listOf(`also.${r.id}`).length ? `<h3>${t('book.also')}</h3><ul class="also">${listOf(`also.${r.id}`).map((s) => `<li>${s}</li>`).join('')}</ul>` : ''}
+        <section class="safe"><h3>${t('book.safe')}</h3>${ear('id="hear"')}<ul>${listOf('safe').map((s) => `<li>${s}</li>`).join('')}</ul></section>
+        <section><h3>${t('book.need')}</h3><p class="tip">${t('book.tip')}</p><ul class="amounts">${foods.map((id) => tick(id, `<img src="${img(id)}" alt=""><span><b>${total(r, id)}</b> ${'egg banana apple'.includes(id) ? '' : t(`name.${id}`).toLowerCase()}${metric(r, id) ? ` <small>${metric(r, id)}</small>` : ''}</span>`)).join('')}</ul>
+          ${also.length ? `<h3>${t('book.also')}</h3><ul class="amounts">${also.map((s, n) => tick(`also${n}`, `<span>${s}</span>`)).join('')}</ul>` : ''}
           <p>${t('book.level')} ${r.parts.butter?.some((p) => p.n === 0.5) ? t('book.stick') : ''}</p></section>
-        <section><h3>${t('book.steps')}</h3><p class="tip">${t('book.tip')}</p><ol>${steps.map((s, n) => {
+        <section><h3>${t('book.steps')}</h3><ol>${steps.map((s, n) => {
           const hand = s[0] === '*', text = s.replace('*', '');
-          return `<li><button class="do" data-step="${i}:${n}" aria-pressed="${ticks[i].has(n)}"><i aria-hidden="true"></i><span>${text}${hand ? ` <em>${t('book.hand')}</em>` : ''}</span></button></li>`;
+          return tick(`step${n}`, `<i aria-hidden="true"></i><span>${text}${hand ? ` <em>${t('book.hand')}</em>` : ''}</span>`);
         }).join('')}</ol></section>
+        <button class="btn big pink" id="baked" data-recipe="${r.id}">${t(save.real[r.id] ? 'book.baked' : 'action.baked')}</button>
         <p class="src">${t('book.src')} <a href="${r.src[1]}" target="_blank" rel="noopener">${r.src[0]}</a></p>
       </article>${window.top === window.self ? `<button class="btn blue" id="print">${t('action.print')}</button>` : ''}`;
     if (!box.open) { box.showModal(); keepAwake(); }
     box.scrollTop = 0;
     box.querySelector('.tab[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
   }
-  $('book').addEventListener('close', () => { synth?.cancel(); awake?.release(); });
+  $('book').addEventListener('close', () => {
+    synth?.cancel(); awake?.release();
+    if (screen === 'map' && fresh !== null) { drawMap(); $('map').querySelector(`[data-level="${fresh}"]`).scrollIntoView({ block: 'center' }); }
+    fresh = null;
+  });
 
   // ---- one bake ------------------------------------------------------------------------------
   const recipe = () => R.recipes[K.S.level];
@@ -385,10 +396,21 @@
     if (el.id === 'shut') return $('book').close();
     if (el.id === 'print') return print();
     if (el.classList.contains('do')) {
-      const [i, n] = el.dataset.step.split(':').map(Number), on = !ticks[i].has(n);
+      const [i, n] = el.dataset.step.split(':'), on = !ticks[i].has(n);
       ticks[i][on ? 'add' : 'delete'](n);
       el.setAttribute('aria-pressed', on);
-      return speak(el.textContent);
+      return speak(el.textContent.replace(el.querySelector('small')?.textContent, '').trim());
+    }
+    if (el.id === 'hear') return speak(listOf('safe').join(' '));
+    if (el.id === 'baked') {
+      const id = el.dataset.recipe, on = !save.real[id];
+      if (on) save.real[id] = true; else delete save.real[id];
+      store(); fresh = R.recipes.findIndex((r) => r.id === id);
+      el.textContent = t(on ? 'book.baked' : 'action.baked');
+      if (!on) return;
+      tones(523, 659, 784, 1047);
+      if (!still()) sprinkle($('book'), innerWidth / 2, -40, 70, true);
+      return speak(t('book.baked'));
     }
     if (el.dataset.go) return begin(Number(el.dataset.go), 'chef' in el.dataset);
     if (el.dataset.level) {
@@ -415,12 +437,14 @@
     if (el.id === 'again') return speak(line, $('say'));
     if (el.id === 'wipe') {
       if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = t('action.resetSure'); return; }
-      save.stars = {}; save.gold = {}; store(); applySettings(); $('settings').hidePopover(); synth?.cancel(); show('intro');
+      save.stars = {}; save.gold = {}; save.real = {}; store(); applySettings(); $('settings').hidePopover(); synth?.cancel(); show('intro');
     }
   });
   addEventListener('resize', () => { if (screen === 'map') drawPath(); });
   addEventListener('pagehide', () => synth?.cancel());
 
+  // Only the game's own site can be installed, not a copy shown inside another page.
+  if (window.top === window.self) navigator.serviceWorker?.register('sw.js').catch(() => { /* the game plays on without the offline copy */ });
   applySettings();
   K.api.reset(Number(params.get('seed')) || 1);
   window.__GA__ = K.api;

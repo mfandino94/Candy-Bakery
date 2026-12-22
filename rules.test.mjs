@@ -109,6 +109,19 @@ test('no picture is left over', () => {
   const used = new Set(['bowlEmpty', ...R.recipes.flatMap((r) => [r.id, `${r.id}Oven`, `${r.id}Oops`, `${r.batter}Lumpy`, `${r.batter}Smooth`, ...R.shelf(r)]), ...[...css.matchAll(/assets\/(\w+)\.webp/g)].map((m) => m[1])]);
   for (const f of readdirSync(new URL('./game/assets/', import.meta.url))) if (f.endsWith('.webp')) assert.ok(used.has(f.slice(0, -5)), f);
 });
+test('the offline copy holds every file the game ships', async () => {
+  const on = {};
+  let saved;
+  Object.assign(globalThis, { self: globalThis, importScripts() {}, skipWaiting() {}, addEventListener: (type, f) => { on[type] = f; }, caches: { open: async () => ({ addAll: (list) => { saved = list; } }) } });
+  await import('./game/sw.js');
+  let done;
+  on.install({ waitUntil: (p) => { done = p; } });
+  await done;
+  const skip = /LICENSE|manifest\.json|sw\.js|index\.html/;
+  const shipped = readdirSync(new URL('./game/', import.meta.url), { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
+    .map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/').split(/\/game\/+/)[1]).filter((f) => !skip.test(f));
+  assert.deepEqual(saved.filter((f) => f !== './').sort(), shipped.sort());
+});
 test('text stays short: no sentence over 14 words', () => {
   for (const [k, v] of Object.entries(text)) for (const s of v.split(/[.!?|]/)) assert.ok(s.trim().split(/\s+/).length <= 14, `${k}: ${s}`);
 });
