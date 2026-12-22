@@ -20,6 +20,17 @@ Open the game in Google Chrome and choose the install icon in the address bar, o
 This needs the game on its own web address (https) or on your own computer. It does not work inside another page.
 To put it online, upload the `game` folder to any web host.
 
+## Android app
+
+Download `CandyBakery.apk` from this repo's Releases and open it on an Android phone (Android 8 or newer). The whole game is inside, and the app asks for no permissions.
+
+To build it again, install the Android SDK and a Java JDK, then run:
+
+    node android/build.mjs
+
+For an update, first raise `versionCode` in `android/AndroidManifest.xml`.
+The signing key is not in this repo. It is `candy-bakery.jks` and `candy-bakery.pass` in the `.android` folder of your user folder. Back up both: without them, phones refuse updates.
+
 ## Check the rules
 
     node --test rules.test.mjs
