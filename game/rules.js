@@ -1,4 +1,6 @@
 // Pure rules. One episode is one bake, and the seed picks the recipe (kernel seeds start at 1).
+// Seeds after the last recipe are the same recipes again as a chef bake: the player picks the cup or spoon.
+// A chef bake counts the bowl in teaspoons, and whole things such as eggs one by one.
 // Nothing is timed: the oven only moves on when the player waits.
 (() => {
   // measure: one entry per tap, as real kitchen amounts. c = cup, T = tablespoon, t = teaspoon, p = packet, n = whole.
@@ -22,9 +24,13 @@
   // What one tap adds when a food is not on the card.
   const spare = { milk: '.5c', cocoa: '.25c', yeast: '1p', berries: '.5c', powder: '1t', egg: '1n', salt: '1t' };
   const parts = (text) => text.split(' ').map((p) => { const [, n, unit] = p.match(/^([\d.]+)(\w)$/); return { n: Number(n), unit }; });
+  const tsp = ({ n, unit }) => Math.round(n * ({ c: 48, T: 3 }[unit] || 1) * 4) / 4;
+  const TOOLS = ['1c', '.5c', '.333c', '.25c', '1T', '1t', '.5t', '.25t'];
   for (const r of recipes) {
     r.parts = Object.fromEntries(Object.entries(r.measure).map(([id, text]) => [id, parts(text)]));
     r.need = Object.fromEntries(Object.entries(r.parts).map(([id, p]) => [id, p.length]));
+    r.tsp = Object.fromEntries(Object.entries(r.parts).map(([id, p]) => [id, p.reduce((n, x) => n + tsp(x), 0)]));
+    r.tools = TOOLS.filter((x) => !/3|\.5t|\.25t/.test(x) || Object.values(r.measure).join(' ').split(' ').includes(x));
     r.bake = [Math.ceil(r.mins[0] / r.step), Math.floor(r.mins[1] / r.step)];
   }
   // The measure that tap number k (from 0) adds. Taps past the card repeat its last measure.
@@ -35,38 +41,49 @@
     if (same) same.n += p.n; else out.push({ ...p });
     return out;
   }, []);
+  // Teaspoons as a cook would say them: 54 is 1 cup and 2 tablespoons.
+  const spoons = (q) => {
+    const rest = q % 48, cup = rest % 16 ? Math.floor(rest / 12) * 12 : rest, left = rest - cup;
+    return [{ n: (q - left) / 48, unit: 'c' }, { n: Math.floor(left / 3), unit: 'T' }, { n: left % 3, unit: 't' }].filter((p) => p.n);
+  };
+  const need = (S) => (S.chef ? recipe(S).tsp : recipe(S).need);
+  const whole = (r, id) => 'np'.includes(part(r, id, 0).unit);
+  // What the next tap adds to the bowl.
+  const size = (S, id) => (S.chef && !whole(recipe(S), id) ? tsp(parts(S.tool)[0]) : 1);
   const order = ['flour', 'sugar', 'brownsugar', 'butter', 'egg', 'milk', 'water', 'powder', 'soda', 'yeast', 'salt', 'cocoa', 'chips', 'berries', 'banana', 'apple', 'ginger', 'cinnamon'];
-  const room = (S, id) => (S.bowl[id] || 0) < (recipe(S).need[id] || 0) + 2;
+  const room = (S, id) => (S.bowl[id] || 0) < (need(S)[id] || 0) + 2;
   const recipe = (S) => recipes[S.level];
   const shelf = (r) => order.filter((id) => r.need[id] || r.extra.includes(id));
   const zone = (n, [lo, hi]) => (n < lo ? 'under' : n > hi ? 'over' : 'good');
   // Ingredients with the wrong number of scoops. Mystery ones come first because they teach most.
   const misses = (S) => {
     const r = recipe(S);
-    return shelf(r).filter((id) => (S.bowl[id] || 0) !== (r.need[id] || 0))
+    return shelf(r).filter((id) => (S.bowl[id] || 0) !== (need(S)[id] || 0))
       .sort((a, b) => r.mystery.includes(b) - r.mystery.includes(a))
-      .map((id) => ({ id, more: (S.bowl[id] || 0) < (r.need[id] || 0) }));
+      .map((id) => ({ id, more: (S.bowl[id] || 0) < (need(S)[id] || 0) }));
   };
-  const over = (S, id) => (S.bowl[id] || 0) >= (recipe(S).need[id] || 0);
+  const over = (S, id) => (S.bowl[id] || 0) + size(S, id) > (need(S)[id] || 0);
 
   window.GAME_RULES = {
-    recipes, shelf, zone, misses, part, sum,
+    recipes, shelf, zone, misses, part, sum, parts, spoons, need, whole,
     init(seed) {
-      const level = (Math.max(1, Math.trunc(seed)) - 1) % recipes.length;
-      return { level, stage: 'add', bowl: {}, added: [], stirs: 0, waits: 0, result: null };
+      const n = Math.max(1, Math.trunc(seed)) - 1, level = n % recipes.length;
+      return { level, chef: Math.floor(n / recipes.length) % 2 === 1, tool: '1c', stage: 'add', bowl: {}, added: [], took: [], stirs: 0, waits: 0, result: null };
     },
     // `listen` is the harness idle action: it reads the step aloud and changes nothing.
     actions(S) {
       const listen = { id: 'listen', idle: true };
       if (S.stage === 'add') return [
+        ...(S.chef ? recipe(S).tools.map((x) => ({ id: `pick-${x}`, tool: x })) : []),
         ...shelf(recipe(S)).filter((id) => room(S, id)).map((id) => ({ id: `add-${id}`, type: 'add', item: id })),
         ...(S.added.length ? [{ id: 'undo' }, { id: 'mix' }] : []), listen];
       if (S.stage === 'mix') return [...(S.stirs < 12 ? [{ id: 'stir' }] : []), ...(S.stirs ? [{ id: 'bake' }] : []), listen];
       return [...(S.waits < recipe(S).bake[1] + 4 ? [{ id: 'wait' }] : []), ...(S.waits ? [{ id: 'out' }] : []), listen];
     },
     apply(S, a) {
-      if (a.item) { S.bowl[a.item] = (S.bowl[a.item] || 0) + 1; S.added.push(a.item); }
-      else if (a.id === 'undo') S.bowl[S.added.pop()] -= 1;
+      if (a.tool) S.tool = a.tool;
+      else if (a.item) { const n = size(S, a.item); S.bowl[a.item] = (S.bowl[a.item] || 0) + n; S.added.push(a.item); S.took.push(n); }
+      else if (a.id === 'undo') S.bowl[S.added.pop()] -= S.took.pop();
       else if (a.id === 'mix') S.stage = 'mix';
       else if (a.id === 'stir') S.stirs += 1;
       else if (a.id === 'bake') S.stage = 'bake';
@@ -82,8 +99,8 @@
     phase(S) { return S.stage; },
     progress(S) {
       if (S.stage === 'done') return S.result.stars / 3;
-      const r = recipe(S), total = Object.values(r.need).reduce((a, b) => a + b, 0);
-      const off = shelf(r).reduce((n, id) => n + Math.abs((S.bowl[id] || 0) - (r.need[id] || 0)), 0);
+      const r = recipe(S), total = Object.values(need(S)).reduce((a, b) => a + b, 0);
+      const off = shelf(r).reduce((n, id) => n + Math.abs((S.bowl[id] || 0) - (need(S)[id] || 0)), 0);
       const near = (n, [lo, hi]) => (n > hi ? 0 : Math.min(1, n / lo));
       return 0.9 * (Math.max(0, 1 - off / total) + near(S.stirs, r.mix) + near(S.waits, r.bake)) / 3;
     },

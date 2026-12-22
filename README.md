@@ -11,7 +11,8 @@ With Node.js installed, run this in this folder and open the address it prints:
 
 Opening `index.html` by double-clicking does not work, because the browser blocks its text file.
 Add `?seed=1` to `?seed=12` to the address to open a recipe directly.
-Stars and settings are saved in the browser.
+Won recipes also offer "Measure it myself", where the player picks each cup and spoon. That is `?seed=13` to `?seed=24`.
+Stars, crowns and settings are saved in the browser.
 
 ## Check the rules
 

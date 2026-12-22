@@ -46,6 +46,26 @@ test('a missing mystery food is the first thing the result explains', () => {
     assert.deepEqual(bake(i, { need }).result.missed[0], { id, more: true });
   }));
 });
+test('a chef bake wins with the right cups and spoons, and any mix that adds up', () => {
+  R.recipes.forEach((r, i) => {
+    const S = R.init(i + 1 + R.recipes.length);
+    for (const [id, parts] of Object.entries(r.parts)) for (const { n, unit } of parts) {
+      const tool = R.whole(r, id) ? null : r.tools.find((x) => R.parts(x)[0].unit === unit && R.parts(x)[0].n === (unit === 'T' ? 1 : n));
+      if (tool) step(S, `pick-${tool}`);
+      for (let k = 0; k < ('Tnp'.includes(unit) ? n : 1); k++) step(S, `add-${id}`);
+    }
+    assert.deepEqual(R.misses(S), [], r.id);
+  });
+  const S = R.init(1 + R.recipes.length);
+  step(S, 'pick-.25c'); step(S, 'add-sugar'); step(S, 'add-sugar');
+  assert.equal(S.bowl.sugar, R.recipes[0].tsp.sugar);
+  step(S, 'pick-1t'); step(S, 'add-sugar');
+  assert.ok(R.misses(S).some((m) => m.id === 'sugar' && !m.more));
+  step(S, 'undo');
+  assert.equal(S.bowl.sugar, R.recipes[0].tsp.sugar);
+  const said = (q) => R.spoons(q).map((p) => Math.round(p.n * 100) / 100 + p.unit).join('+');
+  assert.deepEqual([54, 18, 64, 1.25, 3].map(said), ['1c+2T', '0.25c+2T', '1.33c', '1.25t', '1T']);
+});
 test('undo gives back the last scoop', () => {
   const S = R.init(1);
   step(S, 'add-flour'); step(S, 'undo');
